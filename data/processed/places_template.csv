@@ -1,0 +1,2 @@
+name,category,tags,description,address,lat,lng,dong_code,dong_name,open_min,close_min,duration_min,price_per_person,alcohol_free_ok,has_na_menu,solo_ok,requires_reservation,reservation_url,image_url,source
+성수 클라이밍짐(예시),sports,"{active,new}",초보자 강습 가능한 실내 클라이밍장,서울 성동구 성수동 (예시),37.5441,127.0563,,성수2가1동,600,1380,70,20000,true,false,true,true,,,merchant
