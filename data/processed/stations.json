@@ -1,0 +1,11 @@
+[
+  { "name": "성수", "line": "2호선", "lat": 37.5446, "lng": 127.0557,
+    "last_train_weekday": "23:31", "last_train_sat": "22:33", "last_train_holiday": "22:33",
+    "note": "전 구간 순환 막차 기준. 이후 열차는 일부 구간만 운행 (평일 최종 00:51 신설동행)" },
+  { "name": "뚝섬", "line": "2호선", "lat": 37.5474, "lng": 127.0473,
+    "last_train_weekday": "23:32", "last_train_sat": "22:35", "last_train_holiday": "22:35",
+    "note": "외선 순환 막차 기준. 이후 열차는 일부 구간만 운행 (평일 최종 00:47 을지로입구행)" },
+  { "name": "서울숲", "line": "수인분당선", "lat": 37.5435, "lng": 127.0446,
+    "last_train_weekday": "23:38", "last_train_sat": "23:38", "last_train_holiday": "23:38",
+    "note": "압구정로데오 방면 죽전행 기준. 왕십리 방면은 평일 00:18 (왕십리까지)" }
+]

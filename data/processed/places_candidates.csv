@@ -1,0 +1,29 @@
+name,category,tags,description,address,lat,lng,dong_code,dong_name,open_min,close_min,duration_min,price_per_person,alcohol_free_ok,has_na_menu,solo_ok,requires_reservation,reservation_url,image_url,source,search_query,check
+서울숲,night_view,"{calm,talk}",도심 속 대형 공원 야간 산책,,,,,,0,1800,40,0,true,false,true,false,,,night_view,서울숲,
+성수구름다리,night_view,"{calm,talk}",서울숲과 한강을 잇는 보행교 야경,,,,,,0,1800,30,0,true,false,true,false,,,night_view,성수구름다리,
+송정제방길,night_view,"{calm,active}",중랑천을 따라 걷는 제방 산책로,,,,,,0,1800,40,0,true,false,true,false,,,night_view,송정제방길,
+성수1플레이파크,sports,"{active,new}",클라이밍 존과 러닝트랙이 있는 공공 놀이공간,,,,,,360,1320,40,0,true,false,true,false,,,public_reservation,성수1플레이파크,시간 추정값
+성수아트홀,show,"{music,art}",350석 규모 구립 공연장,,,,,,540,1320,120,20000,true,false,true,true,,,public_reservation,성수아트홀,공연마다 시간·가격 다름
+디뮤지엄,exhibition,{art},서울숲역 미술관,,,,,,660,1140,90,12000,true,false,true,false,,,culture_event,디뮤지엄,
+뚝섬미술관,exhibition,{art},동시대 예술 전시 공간,,,,,,780,1140,60,0,true,false,true,false,,,culture_event,뚝섬미술관,가격 추정값
+CDA 갤러리,exhibition,{art},성수역 근처 갤러리,,,,,,660,1140,60,0,true,false,true,false,,,culture_event,CDA 갤러리 성수,시간 추정값
+더클라임 성수,sports,"{active,new}",볼더링 클라이밍짐 (시나리오 1번 장소),,,,,,600,1440,90,22000,true,false,true,false,,,merchant,더클라임 성수,시연 장소 - 실제 시간 확인
+,sports,"{active,new}",클라이밍짐,,,,,,600,1380,90,20000,true,false,true,false,,,merchant,성수 클라이밍,시간·가격 추정값
+탄산마그네슘 성수,sports,"{active,new}",탑아웃 클라이밍 월이 있는 플래그십 스토어,,,,,,660,1260,30,0,true,false,true,false,,,merchant,탄산마그네슘 성수,시간 추정값
+바이닐 성수,cafe,"{music,calm}",좌석마다 턴테이블이 있는 LP카페 (시나리오 청음카페),,,,,,720,1440,90,12000,true,true,true,false,,,merchant,바이닐 성수,시연 장소 - 실제 시간 확인
+하우스오브바이닐 성수점,cafe,"{music,calm}",LP 청음 카페,,,,,,720,1380,90,12000,true,true,true,false,,,merchant,하우스오브바이닐 성수,시간·가격 추정값
+와니타 음악감상실,show,"{music,talk}",LP 음악감상실 (LP 감상회 후보 장소),,,,,,1140,1440,120,20000,true,true,true,true,,,merchant,와니타 음악감상실,시연 장소 - 실제 시간 확인
+형공방,hobby,"{new,calm}",가죽공예 원데이클래스,,,,,,660,1260,120,45000,true,false,true,true,,,merchant,형공방 성수,시간 추정값
+크래프트 프랙티스 성수,hobby,"{art,new}",도자기 원데이클래스,,,,,,660,1260,60,45000,true,false,true,true,,,merchant,크래프트 프랙티스 성수,시간·가격 추정값
+와플목공방,hobby,"{new,calm}",목공 원데이클래스,,,,,,600,1320,120,50000,true,false,true,true,,,merchant,와플목공방,가격 추정값
+히어로보드게임카페 성수점,hobby,"{talk,new}",대형 보드게임카페,,,,,,720,1500,90,10000,true,true,true,false,,,merchant,히어로보드게임카페 성수,시간·가격 추정값
+리얼월드 성수,hobby,"{new,talk,active}",체험형 방탈출,,,,,,660,1380,90,25000,true,false,false,true,,,merchant,리얼월드 성수,시간·가격 추정값
+,cafe,"{talk,calm}",무알콜 음료도 있는 칵테일바 (마시는 사람과 안 마시는 사람 같이),,,,,,1080,1560,90,15000,true,true,true,false,,,merchant,성수 칵테일바,무알콜 음료 확인 완료
+,cafe,{talk},무알콜 메뉴가 있는 펍 (마시는 사람과 안 마시는 사람 같이),,,,,,1080,1560,90,15000,true,true,true,false,,,merchant,성수역 펍,무알콜 메뉴 실제 확인
+,hobby,"{music,talk}",코인노래방,,,,,,720,1560,60,5000,true,false,true,false,,,license,성수역 코인노래방,시간·가격 추정값
+,sports,"{active,talk}",볼링장,,,,,,720,1440,90,15000,true,false,false,false,,,license,성수 볼링장,시간·가격 추정값
+,sports,"{active,talk}",당구장,,,,,,720,1560,90,10000,true,false,false,false,,,license,성수 당구장,시간·가격 추정값
+,sports,{active},탁구장,,,,,,600,1380,60,10000,true,false,false,false,,,license,성수 탁구장,시간·가격 추정값
+,cafe,{calm},늦게까지 여는 북카페,,,,,,660,1380,60,8000,true,true,true,false,,,merchant,성수 북카페,시간·가격 추정값
+,hobby,"{talk,new}",보드게임카페,,,,,,720,1500,90,10000,true,true,true,false,,,merchant,성수역 보드게임카페,시간·가격 추정값
+,cafe,"{calm,talk}",늦게까지 여는 카페,,,,,,720,1500,60,8000,true,true,true,false,,,merchant,성수 심야카페,시간·가격 추정값
