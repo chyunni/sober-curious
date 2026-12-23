@@ -48,7 +48,8 @@ docs/api_course_spec.md  데이터·API 명세 (기준 문서)
 - 사용하는 이름:
   - `KAKAO_REST_KEY` (서버·스크립트 전용)
   - `NEXT_PUBLIC_KAKAO_JS_KEY` (지도)
-  - Supabase 변수는 서비스 담당이 정하면 여기에 추가한다.
+  - `NEXT_PUBLIC_SUPABASE_URL` (Supabase 프로젝트 URL)
+  - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase 공개 키)
 
 ## 브랜치
 
