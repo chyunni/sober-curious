@@ -50,6 +50,8 @@ docs/api_course_spec.md  데이터·API 명세 (기준 문서)
   - `NEXT_PUBLIC_KAKAO_JS_KEY` (지도)
   - `NEXT_PUBLIC_SUPABASE_URL` (Supabase 프로젝트 URL)
   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase 공개 키)
+  - `SUPABASE_SECRET_KEY` (서버 전용 등록 및 예약)
+  - `DEMO_ADMIN_TOKEN` (서버 전용 시연 등록 권한, DB 키와 별도)
 
 ## 브랜치
 
