@@ -1,6 +1,6 @@
 import type { CourseResponse, Course } from "@/lib/course";
 import stations from "@/data/processed/stations.json";
-import { Icon, categories, minutes, price } from "./ui";
+import { Icon, categories, minutes, price, alcoholLabel, stay } from "./ui";
 import { type Deal, useResource, dateLabel } from "./offers";
 
 function Diagram({ course }: { course: Course }) {
@@ -88,7 +88,7 @@ export default function Result({
         {last && (
           <span className="badge">
             <Icon name="train" size={15} />
-            {last.station}역 막차 {last.time}
+            {last.station}역 평일 막차 {last.time}
           </span>
         )}
       </header>
@@ -129,7 +129,7 @@ export default function Result({
           </div>
           <section className="card">
             <div className="row">
-              1인 예상 비용<strong>{price(course.total_price_per_person)}</strong>
+              1인 예상 비용 · 할인 전<strong>{price(course.total_price_per_person)}</strong>
             </div>
             <p>{course.reason}</p>
           </section>
@@ -144,26 +144,38 @@ export default function Result({
                   <small>
                     {categories[s.category]} · 도보 {s.travel_min_from_prev}분
                   </small>
-                  <small>
-                    {s.arrive} – {s.leave}
-                    {s.has_na_menu ? " · 무알콜 메뉴" : s.alcohol_free_ok ? " · 안 마셔도 OK" : ""}
-                  </small>
+                  <small>코스 체류 {stay(s.arrive, s.leave)}</small>
+                  <small>{alcoholLabel(s)}</small>
                 </div>
                 <span className="font-mono text-sm">{price(s.price_per_person)}</span>
               </a>
               {deals.data?.items
                 .filter((d) => d.place_id === s.place_id && d.can_reserve)
                 .map((d) => (
-                  <a key={d.id} className="mb-3 ml-8 block text-sm" href={"#deals/" + d.id}>
-                    <strong>가상 할인 예약 · {d.discount_percent}% ›</strong>
-                    <small>
-                      {dateLabel(d)} · {price(d.sale_price)} · 코스 비용과 별도
-                    </small>
+                  <a
+                    key={d.id}
+                    className="card mb-3 ml-8 block text-sm !p-3"
+                    href={"#deals/" + d.id + "/result"}
+                  >
+                    <strong>
+                      별도 할인 예약 · {d.discount_percent}% · 1인 {price(d.sale_price)} ›
+                    </strong>
+                    <small>상품 이용 {dateLabel(d)}</small>
+                    <small>예약해도 추천 코스의 시간과 비용은 바뀌지 않아요.</small>
                   </a>
                 ))}
             </section>
           ))}
-          {deals.failed && <small>할인 정보를 불러오지 못했어요.</small>}
+          {deals.failed ? (
+            <small role="alert">
+              할인 정보를 불러오지 못했어요.{" "}
+              <button className="chip" onClick={deals.retry}>
+                다시 시도
+              </button>
+            </small>
+          ) : (
+            !deals.data && <small role="status">할인 정보 확인 중…</small>
+          )}
           {trip && last && (
             <div className="row">
               <div>

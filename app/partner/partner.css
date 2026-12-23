@@ -180,3 +180,47 @@
     font-size: 25px;
   }
 }
+.partner {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.partner .partner-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f5f7fa;
+}
+.partner :is(input, textarea, select, button) {
+  scroll-margin-top: 72px;
+}
+.partner .row small {
+  text-wrap: pretty;
+}
+@media (min-width: 768px) {
+  .partner main {
+    max-width: 1160px;
+  }
+  .partner .stats span {
+    font-size: 26px;
+  }
+  .partner .row {
+    padding-block: 18px;
+  }
+  .partner .stats {
+    gap: 16px;
+  }
+  .partner .partner-tabs a {
+    font-size: 16px;
+  }
+  .partner .slots button {
+    height: 34px;
+  }
+}
+@media (max-width: 767px) {
+  .partner form :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .partner .partner-tabs {
+    top: env(safe-area-inset-top);
+  }
+}

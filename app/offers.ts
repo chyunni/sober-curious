@@ -55,10 +55,13 @@ export function useResource<T>(path: string) {
   };
 }
 
-export const dateLabel = (item: Product) =>
-  item.starts_at.slice(5, 10).replace("-", "/") +
-  " · " +
-  item.starts_at.slice(11, 16) +
-  "–" +
-  item.ends_at.slice(11, 16);
+// 예약 API는 한국 시간(+09:00)으로 반환한다. 기기 시간대로 재변환하지 않는다.
+type Schedule = Pick<Product, "starts_at" | "ends_at">;
+export const dayLabel = (date: string) => date.slice(0, 10).replaceAll("-", ".");
+export function timeLabel({ starts_at: start, ends_at: end }: Schedule) {
+  const next = start.slice(0, 10) === end.slice(0, 10) ? "" : dayLabel(end) + " ";
+  return start.slice(11, 16) + "–" + next + end.slice(11, 16);
+}
+export const dateLabel = (item: Schedule) => dayLabel(item.starts_at) + " · " + timeLabel(item);
+
 export const disclaimer = "발표용 가상 상품 · 실제 제휴, 이용 및 결제는 없습니다.";

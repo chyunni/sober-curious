@@ -28,6 +28,16 @@ export function hours(p: Venue) {
   return clock(p.open_min) + " – " + (p.close_min >= 1440 ? "익일 " : "") + clock(p.close_min);
 }
 
+export function alcoholLabel(p: Pick<Place, "has_na_menu" | "alcohol_free_ok">) {
+  if (p.has_na_menu) return "무알콜 메뉴 제공";
+  return p.alcohol_free_ok ? "술 없이 즐기는 활동" : "메뉴 확인 필요";
+}
+
+export function stay(arrive: string, leave: string) {
+  const duration = (minutes(leave) - minutes(arrive) + 1440) % 1440;
+  return arrive + "–" + (leave < arrive ? "익일 " : "") + leave + " · " + duration + "분";
+}
+
 const paths = {
   home: "M3 11 12 3l9 8M5 10v11h14V10",
   pin: "M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0",

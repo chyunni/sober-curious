@@ -4,6 +4,8 @@ import "./globals.css";
 const sans = IBM_Plex_Sans_KR({ weight: ["400", "500", "700"], subsets: ["latin"] });
 const mono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variable: "--plex-mono" });
 
+export const viewport = { viewportFit: "cover" };
+
 export const metadata = {
   title: "소버 큐리어스 | 성수 2차 찾기",
   description: "성수에서 술 없이 즐길 수 있는 저녁 코스를 막차 시간에 맞춰 찾아보세요.",

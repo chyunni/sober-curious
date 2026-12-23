@@ -87,7 +87,7 @@ export default function Partner() {
               done={(item) => {
                 setRegistered({
                   title: item.title,
-                  path: "/#" + (tab === "program" ? "program" : "deals") + "/" + item.id,
+                  path: "/#" + (tab === "program" ? "program" : "deals") + "/" + item.id + "/partner",
                   test: item.title.startsWith("[검증용]"),
                 });
                 location.hash = "status";
@@ -254,7 +254,11 @@ function Rows({ items, title }: { items: (Program | Deal)[]; title: string }) {
               : "개설 확정"
             : "판매 중";
         return (
-          <a key={item.id} className="row" href={"/#" + (program ? "program" : "deals") + "/" + item.id}>
+          <a
+            key={item.id}
+            className="row"
+            href={"/#" + (program ? "program" : "deals") + "/" + item.id + "/partner"}
+          >
             <div>
               {item.title}
               <small>

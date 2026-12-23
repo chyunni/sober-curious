@@ -1,7 +1,16 @@
 import { useRef, useState } from "react";
 import type { Course } from "@/lib/course";
-import { Icon, price } from "./ui";
-import { type Deal, type Program, type Product, dateLabel, disclaimer, useResource } from "./offers";
+import { Icon, price, stay } from "./ui";
+import {
+  type Deal,
+  type Program,
+  type Product,
+  dateLabel,
+  timeLabel,
+  dayLabel,
+  disclaimer,
+  useResource,
+} from "./offers";
 
 export type Receipt = {
   id: string;
@@ -15,7 +24,11 @@ type Save = (receipt: Receipt) => void;
 function Back({ to, title }: { to: string; title: string }) {
   return (
     <header>
-      <a className="flex items-center gap-2" href={"#" + to}>
+      <a
+        className="flex items-center gap-2"
+        aria-label={"뒤로 · " + title}
+        href={to === "partner" ? "/partner#status" : "#" + to}
+      >
         <Icon name="back" />
         {title}
       </a>
@@ -90,23 +103,32 @@ function Programs() {
       ) : !list.length ? (
         <p>조건에 맞는 프로그램이 없어요.</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="program-list grid gap-4 md:grid-cols-2">
           {list.map((p) => (
             <a className="stack card !gap-3" key={p.id} href={"#program/" + p.id}>
-              <small>
-                청년 크루 {p.crew_name}
-                {p.sponsor_name && " · " + p.sponsor_name + " 후원"}
-              </small>
-              <b>{p.title}</b>
-              <div className="text-sm text-[#a3a9b8]">
-                {dateLabel(p)} · {p.place_name}
+              {list.length === 1 && /LP/i.test(p.title) && (
+                <div aria-hidden className="album">
+                  <div className="record" />
+                </div>
+              )}
+              <div className="stack !gap-2">
+                <small>
+                  청년 크루 {p.crew_name}
+                  {p.sponsor_name && " · " + p.sponsor_name + " 후원"}
+                </small>
+                <b>{p.title}</b>
+                <div className="text-sm text-[#a3a9b8]">
+                  {dateLabel(p)} · {p.place_name}
+                </div>
               </div>
-              <Progress item={p} />
-              <div className="flex items-center justify-between">
-                {price(p.price_per_person)}
-                <span className="primary !flex-none !min-h-9 px-3 text-sm">
-                  {p.can_reserve ? "사전예약" : "마감 · 상세"}
-                </span>
+              <div className="stack">
+                <Progress item={p} />
+                <div className="flex items-center justify-between">
+                  1인 {price(p.price_per_person)}
+                  <span className="primary !flex-none !min-h-9 px-3 text-sm">
+                    {p.can_reserve ? "사전예약" : "마감 · 상세"}
+                  </span>
+                </div>
               </div>
             </a>
           ))}
@@ -136,6 +158,7 @@ function Checkout({ item, save, reload }: { item: Deal | Program; save: Save; re
 
   async function reserve() {
     if (lock.current) return;
+    const source = location.hash;
     lock.current = true;
     setBusy(true);
     setError("");
@@ -175,7 +198,7 @@ function Checkout({ item, save, reload }: { item: Deal | Program; save: Save; re
       save(receipt);
       sessionStorage.setItem("receipt:" + data.id, JSON.stringify(receipt));
       sessionStorage.removeItem(key);
-      location.replace("#complete/" + data.id + "/" + kind);
+      if (location.hash === source) location.replace("#complete/" + data.id + "/" + kind);
     } catch {
       setError("예약 결과를 확인하지 못했어요. 같은 인원으로 다시 시도해 주세요.");
     } finally {
@@ -245,12 +268,12 @@ function Checkout({ item, save, reload }: { item: Deal | Program; save: Save; re
   );
 }
 
-function ProgramDetail({ id, save }: { id: string; save: Save }) {
+function ProgramDetail({ id, save, origin }: { id: string; save: Save; origin: string }) {
   const state = useResource<Program>("programs/" + id);
   const p = state.data;
   return (
     <div className="stack">
-      <Back to="programs" title="소버 나이트" />
+      <Back to={origin || "programs"} title="소버 나이트" />
       {!p ? (
         <Waiting {...state} />
       ) : (
@@ -266,7 +289,7 @@ function ProgramDetail({ id, save }: { id: string; save: Save }) {
             <div className="stack card !gap-2">
               <Info label="일시">{dateLabel(p)}</Info>
               <Info label="장소">{p.place_name}</Info>
-              <Info label="참가비">{price(p.price_per_person)}</Info>
+              <Info label="1인 참가비">{price(p.price_per_person)}</Info>
               <Info label="정원">
                 최소 {p.min_participants}명 · 최대 {p.capacity}명
               </Info>
@@ -286,7 +309,17 @@ function ProgramDetail({ id, save }: { id: string; save: Save }) {
   );
 }
 
-function Deals({ id, save }: { id: string; save: Save }) {
+function Deals({
+  id,
+  save,
+  origin,
+  course,
+}: {
+  id: string;
+  save: Save;
+  origin: string;
+  course?: Course;
+}) {
   const list = useResource<{ items: Deal[] }>("deals");
   const [choice, setChoice] = useState(Number(id));
   const items = list.data?.items;
@@ -297,13 +330,14 @@ function Deals({ id, save }: { id: string; save: Save }) {
   const item =
     items?.find((d) => d.id === choice) ??
     (id ? direct.data : (items?.find((d) => d.can_reserve) ?? items?.[0]));
+  const stop = course?.stops.find((s) => s.place_id === item?.place_id);
   const group = items?.filter((d) => d.title === item?.title && d.place_id === item?.place_id) ?? [];
   const slots = group.length ? group : item ? [item] : [];
   const days = Array.from(new Set(slots.map((d) => d.starts_at.slice(0, 10))));
   const day = item?.starts_at.slice(0, 10) ?? "";
   return (
     <div className="stack">
-      <Back to={id ? "deals" : "home"} title="할인 예약" />
+      <Back to={origin || (id ? "deals" : "home")} title="할인 예약" />
       {!items ? (
         <Waiting {...list} />
       ) : !item ? (
@@ -344,13 +378,13 @@ function Deals({ id, save }: { id: string; save: Save }) {
                       setChoice(group.find((d) => d.starts_at.startsWith(date))?.id ?? item.id)
                     }
                   >
-                    {date.slice(5).replace("-", "/")}
+                    {dayLabel(date)}
                   </button>
                 ))}
               </div>
             </section>
             <section>
-              <h2>시간</h2>
+              <h2>할인 상품 이용 시간</h2>
               <div className="chips">
                 {slots
                   .filter((d) => d.starts_at.startsWith(day))
@@ -361,24 +395,32 @@ function Deals({ id, save }: { id: string; save: Save }) {
                       aria-pressed={item.id === d.id}
                       onClick={() => setChoice(d.id)}
                     >
-                      <span className="font-mono">
-                        {d.starts_at.slice(11, 16)}–{d.ends_at.slice(11, 16)}
-                      </span>
+                      <span className="font-mono">{timeLabel(d)}</span>
                       {d.discount_percent}%<small>{d.can_reserve ? d.remaining + "자리" : "마감"}</small>
                     </button>
                   ))}
               </div>
             </section>
           </div>
-          <Checkout
-            key={item.id}
-            item={item}
-            save={save}
-            reload={() => {
-              list.retry();
-              direct.retry();
-            }}
-          />
+          <div className="stack">
+            {stop && (
+              <div className="card">
+                <b>추천 코스 체류 {stay(stop.arrive, stop.leave)}</b>
+                <p>
+                  할인은 선택한 상품 시간에만 적용돼요. 예약해도 코스 일정과 예상 비용은 바뀌지 않아요.
+                </p>
+              </div>
+            )}
+            <Checkout
+              key={item.id}
+              item={item}
+              save={save}
+              reload={() => {
+                list.retry();
+                direct.retry();
+              }}
+            />
+          </div>
         </div>
       )}
     </div>
@@ -390,7 +432,7 @@ function Complete({ receipt: r, course }: { receipt: Receipt; course?: Course })
   const state = useResource<Program | Deal>(r.kind + "s/" + r.product.id);
   const updated = state.data;
   const stop = course?.stops.find((s) => s.place_id === r.product.place_id);
-  const next = stop && course?.stops[stop.order];
+  const next = !program && stop && course?.stops[stop.order];
   return (
     <section className="stack mx-auto max-w-md pt-12">
       <div className="num !size-16 !text-3xl">✓</div>
@@ -414,7 +456,7 @@ function Complete({ receipt: r, course }: { receipt: Receipt; course?: Course })
       </div>
       {next && (
         <div className="card">
-          <small>추천 코스의 다음 장소</small>
+          <small>원래 추천 코스의 다음 장소 · 예약과 별도</small>
           {next.name} · {next.arrive}
         </div>
       )}
@@ -431,13 +473,24 @@ function Complete({ receipt: r, course }: { receipt: Receipt; course?: Course })
   );
 }
 
+function readReceipt(id: string): Receipt | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("receipt:" + id) ?? "null");
+    return saved?.id === id && saved.product?.starts_at && saved.product.ends_at ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
 export function Booking({
+  origin,
   route,
   id,
   receipt,
   save,
   course,
 }: {
+  origin: string;
   route: string;
   id: string;
   receipt?: Receipt;
@@ -446,8 +499,7 @@ export function Booking({
 }) {
   if (route === "programs") return <Programs />;
   if (route === "complete") {
-    const saved =
-      receipt?.id === id ? receipt : JSON.parse(sessionStorage.getItem("receipt:" + id) ?? "null");
+    const saved = receipt?.id === id ? receipt : readReceipt(id);
     return saved ? (
       <Complete receipt={saved} course={course} />
     ) : (
@@ -455,6 +507,7 @@ export function Booking({
     );
   }
   if (id && !/^[1-9]\d*$/.test(id)) return <Back to="home" title="잘못된 상품 번호예요" />;
-  if (route === "program") return id ? <ProgramDetail id={id} save={save} /> : <Programs />;
-  return <Deals id={id} save={save} />;
+  if (route === "program")
+    return id ? <ProgramDetail id={id} origin={origin} save={save} /> : <Programs />;
+  return <Deals id={id} origin={origin} course={course} save={save} />;
 }

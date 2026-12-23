@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useResource, dateLabel, type Program, type Deal } from "./offers";
 import Kakao from "./kakao";
-import { categories, hours, Icon, price, type Venue } from "./ui";
+import { alcoholLabel, categories, hours, Icon, price, type Venue } from "./ui";
 
 type Filter = { dry: boolean; category: string; search: string };
 export function Explore({
@@ -99,11 +100,11 @@ export function Explore({
                   {p.name}
                   <small>
                     {categories[p.category]} · {hours(p)}
+                    <br />
+                    {alcoholLabel(p)}
                   </small>
                 </div>
-                <span className="badge">
-                  {p.has_na_menu ? "무알콜 메뉴" : price(p.price_per_person)}
-                </span>
+                <span className="badge">{price(p.price_per_person)}</span>
               </button>
             ))}
           </div>
@@ -115,63 +116,35 @@ export function Explore({
   );
 }
 
-type Offer = {
-  id: number;
-  title: string;
-  starts_at: string;
-  ends_at: string;
-  can_reserve: boolean;
-  original_price: number;
-  sale_price: number;
-  discount_percent: number;
-  status: string;
-  reserved_count: number;
-  capacity: number;
-  price_per_person: number;
-};
-
-function Offers({ kind, id }: { kind: "deals" | "programs"; id: number }) {
-  const [items, setItems] = useState<Offer[]>();
-  const [failed, setFailed] = useState(false);
+function Offers({ kind, id, origin }: { kind: "programs" | "deals"; id: number; origin: string }) {
+  const { data, failed, retry } = useResource<{ items: (Program | Deal)[] }>(kind + "?place_id=" + id);
+  const items = data?.items;
   const deals = kind === "deals";
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetch("/api/" + kind + "?place_id=" + id, { signal: ctrl.signal })
-      .then((r) => {
-        if (!r.ok) throw Error();
-        return r.json();
-      })
-      .then((data) => setItems(data.items))
-      .catch(() => {
-        if (!ctrl.signal.aborted) setFailed(true);
-      });
-    return () => ctrl.abort();
-  }, [kind, id]);
   return (
     <section>
       <h2>{deals ? "한산한 시간 할인" : "여기서 열리는 소버 나이트"}</h2>
       {items?.length ? (
         items.map((item) => (
           <a
-            href={"#" + (deals ? "deals" : "program") + "/" + item.id}
+            href={"#" + (deals ? "deals" : "program") + "/" + item.id + "/" + origin}
             key={item.id}
             className="card row mb-2 !p-4"
           >
             <div>
               {item.title}
               <small>
-                {item.starts_at.slice(0, 10)} · {item.starts_at.slice(11, 16)} –{" "}
-                {item.ends_at.slice(11, 16)}
+                {deals ? "상품 이용 " : "행사 일시 "}
+                {dateLabel(item)}
               </small>
               <small>
-                {deals
+                {"discount_percent" in item
                   ? item.discount_percent + "% 할인"
                   : item.reserved_count + "/" + item.capacity + "명 · " + price(item.price_per_person)}
                 {!item.can_reserve ? " · 마감" : ""}
               </small>
             </div>
-            {deals ? (
-              <div className="text-right">
+            {"sale_price" in item ? (
+              <div className="text-right whitespace-nowrap">
                 <small className="line-through">{price(item.original_price)}</small>
                 {price(item.sale_price)}
               </div>
@@ -184,19 +157,35 @@ function Offers({ kind, id }: { kind: "deals" | "programs"; id: number }) {
           </a>
         ))
       ) : (
-        <p className="card">
-          {failed
-            ? "정보를 불러오지 못했어요."
-            : items
-              ? "등록된 " + (deals ? "할인 상품" : "프로그램") + "이 없어요."
-              : "불러오는 중…"}
+        <p role="status" className="card">
+          {failed ? (
+            <>
+              정보를 불러오지 못했어요.{" "}
+              <button className="chip" onClick={retry}>
+                다시 시도
+              </button>
+            </>
+          ) : items ? (
+            "등록된 " + (deals ? "할인 상품" : "프로그램") + "이 없어요."
+          ) : (
+            "불러오는 중…"
+          )}
         </p>
       )}
     </section>
   );
 }
 
-export function Detail({ place: p, back }: { place: Venue; back: () => void }) {
+const motifs: Record<string, string> = {
+  sports: "M3 10v12m4-15v18m0-9h18m0-9v18m4-15v12",
+  cafe: "M4 12h19v6a8 8 0 0 1-8 8h-3a8 8 0 0 1-8-8ZM23 13h3a4 4 0 0 1 0 8h-3M10 4v4m6-4v4M3 29h22",
+  hobby: "M12 24V8l15-4v16M12 24a5 4 0 1 1-10 0 5 4 0 1 1 10 0M27 20a5 4 0 1 1-10 0 5 4 0 1 1 10 0",
+  show: "M3 4h26v24H3zM12 4Q12 15 3 17q6 2 6 11M20 4q0 11 9 13-6 2-6 11M10 24h12",
+  exhibition: "M3 5h26v22H3zM4 23l7-7 6 6 4-4 7 7M23 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  night_view: "M28 19A14 14 0 0 1 13 3a13 13 0 1 0 15 16ZM23 3v8m-4-4h8",
+};
+
+export function Detail({ place: p, back, origin }: { place: Venue; back: () => void; origin: string }) {
   const official = p.reservation_url?.startsWith("https://")
     ? p.reservation_url
     : p.name === "성수아트홀"
@@ -224,25 +213,43 @@ export function Detail({ place: p, back }: { place: Venue; back: () => void }) {
       </header>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="stack">
-          <div
-            className="hero"
-            style={p.image_url ? { backgroundImage: "url(" + JSON.stringify(p.image_url) + ")" } : {}}
-          >
-            {!p.image_url && <Icon name="pin" size={44} />}
-          </div>
+          {p.image_url ? (
+            <div
+              className="hero"
+              style={{ backgroundImage: "url(" + JSON.stringify(p.image_url) + ")" }}
+            />
+          ) : (
+            <div className="hero venue-banner">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 32 32"
+                width="36"
+                height="36"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d={motifs[p.category]} />
+              </svg>
+              <div>
+                <b>{categories[p.category]}</b>
+                <small>{alcoholLabel(p)}</small>
+              </div>
+            </div>
+          )}
           <section>
             <div className="flex items-start justify-between gap-2">
               <h1 className="!text-[22px]">{p.name}</h1>
-              {p.alcohol_free_ok && <span className="badge">안 마셔도 OK</span>}
+              {p.image_url && <span className="badge">{alcoholLabel(p)}</span>}
             </div>
-            <p>
-              {categories[p.category]} · {p.address}
-            </p>
+            <p>{p.address}</p>
           </section>
           <section className="card stack !gap-2 text-sm">
             {[
               ["영업시간", hours(p)],
-              ["무알콜 메뉴", p.has_na_menu ? "있음" : "없음"],
+              ["무알콜 메뉴", p.has_na_menu ? "제공" : "제공 정보 없음"],
               ["1인 예상 비용", price(p.price_per_person)],
               ["장소 소개", p.description],
             ].map(([name, value]) => (
@@ -264,8 +271,8 @@ export function Detail({ place: p, back }: { place: Venue; back: () => void }) {
               {official ? "공식 예매처에서 일정 확인" : "서울시 공공서비스예약 검색"} ↗
             </a>
           )}
-          <Offers id={p.id} kind="deals" />
-          <Offers id={p.id} kind="programs" />
+          <Offers origin={origin} id={p.id} kind="deals" />
+          <Offers origin={origin} id={p.id} kind="programs" />
           <small>가상 상품은 발표용이며 실제 제휴나 결제가 없습니다.</small>
         </div>
       </div>

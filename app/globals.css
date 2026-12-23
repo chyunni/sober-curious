@@ -17,9 +17,9 @@ body {
   overflow-wrap: anywhere;
 }
 main {
-  max-width: 570px;
+  max-width: 640px;
   margin: auto;
-  padding: 16px 20px calc(98px + env(safe-area-inset-bottom));
+  padding: 16px 20px 24px;
 }
 button,
 select,
@@ -231,10 +231,7 @@ option {
 }
 nav {
   z-index: 1000;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+
   background: #07080d;
   border-top: var(--line);
   padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
@@ -243,7 +240,7 @@ nav {
 }
 nav button {
   flex: 1;
-  max-width: 140px;
+  max-width: 205px;
   min-height: 52px;
   display: flex;
   flex-direction: column;
@@ -279,8 +276,8 @@ nav [aria-current] {
 }
 @media (min-width: 768px) {
   main {
-    max-width: 940px;
-    padding-top: 40px;
+    max-width: 1140px;
+    padding: clamp(24px, 4vh, 48px) 4vw 32px;
   }
   fieldset.stack {
     gap: 28px;
@@ -368,4 +365,170 @@ progress::-moz-progress-bar {
 .primary:disabled,
 .step:disabled {
   opacity: 0.55;
+}
+/* The navigation gets its own row, including the device's bottom inset. */
+.user-shell {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-top: env(safe-area-inset-top);
+}
+.user-scroll {
+  overflow: auto;
+  scroll-padding-block: 16px;
+}
+.user-shell nav {
+  padding: 5px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+}
+.user-shell nav button {
+  min-width: 0;
+}
+.user-shell header {
+  flex-wrap: wrap;
+}
+.user-shell header > button {
+  min-width: 36px;
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+}
+.user-shell :is(.row, .card, .grid, .stack, fieldset) > * {
+  min-width: 0;
+}
+.user-shell .badge,
+.num {
+  flex-shrink: 0;
+}
+.user-shell .row strong {
+  white-space: nowrap;
+}
+.user-shell .primary,
+.user-shell .secondary {
+  padding-inline: 10px;
+}
+.user-shell .hero.venue-banner {
+  aspect-ratio: auto;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+  background:
+    repeating-radial-gradient(circle at 98% 115%, transparent 0 11px, #6ee7c511 12px 13px),
+    linear-gradient(110deg, #121923, #15292b);
+  color: #eef0f5;
+  border: var(--line);
+}
+.venue-banner svg {
+  color: #a3a9b8;
+}
+.venue-banner small {
+  color: #c3ced3;
+}
+@media (min-width: 768px) {
+  .user-shell main > .stack {
+    gap: 22px;
+  }
+  .user-shell .stack {
+    min-width: 0;
+  }
+  .user-shell .row {
+    padding-block: 16px;
+  }
+  .user-shell .card {
+    padding: 20px;
+  }
+  .user-shell .card > .row:first-child {
+    padding-top: 0;
+  }
+  .user-shell .card > .row:last-child {
+    padding-bottom: 0;
+  }
+  .user-shell small,
+  .partner main small {
+    font-size: 13px;
+  }
+  .user-shell p {
+    font-size: 15px;
+  }
+  .user-shell main,
+  .partner main {
+    font-size: 16px;
+  }
+  .user-shell fieldset > .grid > .stack {
+    gap: 22px;
+  }
+  .user-shell .program-list:has(> a:only-child) {
+    grid-template-columns: 1fr;
+  }
+  .program-list > a:only-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px !important;
+    align-items: center;
+  }
+  .program-list > a:only-child:has(.album) {
+    grid-template-columns: minmax(140px, 22%) 1fr 1fr;
+  }
+  .program-list .album {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #1b3132, #191e29);
+    border-radius: 12px;
+    aspect-ratio: 1.2;
+  }
+  .program-list .album .record {
+    height: auto;
+    width: 68%;
+  }
+  .program-list > a:only-child b {
+    font-size: 21px;
+  }
+  .user-shell main > section.stack {
+    max-width: 640px;
+    padding-top: 3vh;
+  }
+}
+@media (max-width: 767px) {
+  .program-list .album {
+    display: none;
+  }
+  .user-shell :is(input, select) {
+    font-size: 16px;
+  }
+  .user-shell .row select.ml-auto {
+    font-size: 13px;
+  }
+  .user-shell .badge {
+    font-size: 11px;
+  }
+  .user-shell nav button {
+    min-height: 52px;
+  }
+  .user-shell fieldset.stack {
+    gap: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .user-shell header {
+    font-size: 15px;
+  }
+  .user-shell .row {
+    gap: 6px;
+  }
+  .user-shell .row select.ml-auto {
+    font-size: 12px;
+  }
+  .user-shell input[type="time"] {
+    max-width: 130px;
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) {
+  .user-scroll,
+  .partner {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
 }
