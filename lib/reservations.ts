@@ -101,7 +101,8 @@ export function listProducts(request: Request, table: Product) {
     const params = new URL(request.url).searchParams;
     for (const key of params.keys())
       check(["place_id", "date"].includes(key) && params.getAll(key).length === 1);
-    const query = supabase.from(table).select("*,places(name)").order("starts_at").order("id");
+    const query = supabase.from(table).select("*,places(name)")
+      .not("title", "like", "[검증용]%").order("starts_at").order("id");
     const place = params.get("place_id");
     const date = params.get("date");
     if (place !== null) query.eq("place_id", id(place));
