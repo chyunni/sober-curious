@@ -1,0 +1,182 @@
+.partner {
+  --mint: #0f766e;
+  --line: 1px solid rgba(17, 24, 39, 0.09);
+  --muted: #4b5565;
+  --dim: #6b7487;
+  min-height: 100dvh;
+  color-scheme: light;
+  background: #f5f7fa;
+  color: #111827;
+}
+.partner main {
+  padding-bottom: 55px;
+}
+.partner small {
+  color: var(--dim);
+  font-size: 12px;
+}
+.partner header small {
+  font-weight: 400;
+  margin: 0;
+}
+.partner .switch-view {
+  font-size: 13px;
+  color: var(--mint);
+  font-weight: 500;
+  padding: 8px 0;
+}
+.partner .location {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+.partner-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: var(--line);
+  margin: 0 -8px 2px;
+  text-align: center;
+}
+.partner-tabs a {
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  color: var(--dim);
+}
+.partner-tabs [aria-current] {
+  border-color: var(--mint);
+  font-weight: 700;
+  color: #111827;
+}
+.partner .card,
+.partner option,
+.partner .chips button {
+  background: white;
+}
+.partner .chips button {
+  color: var(--muted);
+  padding-inline: 10px;
+}
+.partner .chips [aria-pressed="true"],
+.partner .badge {
+  background: #0f766e14;
+  border-color: #0f766e55;
+  color: var(--mint);
+}
+.partner .badge {
+  font-family: inherit;
+  border: none;
+}
+.partner .badge.waiting {
+  color: #9a5b13;
+  background: #9a5b1314;
+}
+.partner .badge.closed,
+.partner .secondary {
+  background: #eceff4;
+  color: #4b5565;
+}
+.partner .primary {
+  color: white;
+  background: var(--mint);
+  flex: none;
+}
+.partner .stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.partner .stats .card {
+  padding: 12px;
+}
+.partner .stats small {
+  margin: 0;
+}
+.partner .stats span {
+  display: block;
+  font-family: var(--plex-mono), sans-serif;
+  font-size: 21px;
+  font-weight: 500;
+  margin-top: 4px;
+}
+.partner progress {
+  --fill: #9a5b13;
+  background: #eceff4;
+}
+.partner progress.confirmed {
+  --fill: #0f766e;
+}
+.partner progress::-webkit-progress-bar {
+  background: #eceff4;
+}
+.partner form label,
+.partner form h2 {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 0;
+}
+.partner form :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid #11182729;
+  background: white;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 400;
+  border-radius: 10px;
+  padding: 9px 10px;
+  min-height: 44px;
+  margin-top: 7px;
+}
+.partner .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.partner .slots {
+  display: grid;
+  grid-template-columns: 42px repeat(6, 1fr);
+  gap: 4px;
+  align-items: center;
+  font: 12px var(--plex-mono);
+  text-align: center;
+  color: var(--dim);
+}
+.partner .slots button {
+  background: #e4e8ef;
+  height: 27px;
+  border-radius: 4px;
+}
+.partner .slots button[aria-pressed="true"],
+.partner [role="switch"][aria-checked="true"] {
+  background: var(--mint);
+}
+.partner [role="switch"] {
+  background: #cdd3dd;
+}
+.partner [role="switch"]::after {
+  background: white;
+}
+.partner [role="alert"] {
+  color: #c62828;
+}
+.partner form .row {
+  padding: 0;
+}
+@media (min-width: 768px) {
+  .partner .stats .card {
+    padding: 18px;
+  }
+  .partner main {
+    gap: 22px;
+  }
+  .partner .stats span {
+    font-size: 25px;
+  }
+}

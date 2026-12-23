@@ -16,8 +16,8 @@ const tags = {
   talk: "대화",
   new: "이색체험",
 };
-const tabs = ["2차 찾기", "지도", "프로그램", "예약", "마이"];
-const icons = ["home", "pin", "moon", "ticket", "my"] as const;
+const tabs = ["2차 찾기", "지도", "프로그램", "예약"];
+const icons = ["home", "pin", "moon", "ticket"] as const;
 
 function subscribe(update: () => void) {
   const changed = () => {
@@ -356,6 +356,9 @@ export default function Page() {
                 <button className="primary" aria-live="polite">
                   {pending ? "코스를 찾고 있어요…" : "코스 만들기"}
                 </button>
+                <a className="self-center text-sm text-[#a3a9b8]" href="/partner">
+                  상인·청년 크루 파트너센터 ›
+                </a>
               </div>
             </div>
           </fieldset>
@@ -365,8 +368,7 @@ export default function Page() {
         {tabs.map((label, i) => (
           <button
             key={label}
-            disabled={i === 4}
-            title={i === 4 ? "준비 중" : label}
+            title={label}
             aria-current={i === active ? "page" : undefined}
             onClick={() => go(["home", "map", "programs", "deals"][i])}
           >
