@@ -41,7 +41,7 @@
   margin: 0 -8px 2px;
   text-align: center;
 }
-.partner-tabs :is(a, span) {
+.partner-tabs a {
   display: grid;
   align-items: center;
   padding: 12px 0;
@@ -49,16 +49,8 @@
   font-size: 14px;
   color: var(--dim);
 }
-.partner-tabs [aria-disabled="true"] {
-  color: #6b7487;
-  font-size: 12px;
-}
-.partner-tabs [aria-disabled="true"]::after {
-  content: "준비 중";
-  font-size: 10px;
-}
 @media (max-width: 380px) {
-  .partner-tabs :is(a, span) {
+  .partner-tabs a {
     font-size: 12px;
   }
 }

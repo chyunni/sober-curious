@@ -67,13 +67,7 @@ export default function Partner() {
               {label}
             </a>
           ))}
-          {process.env.HAS_NIGHT_ANALYSIS === "true" ? (
-            <Link href="/analysis">야간 상권 분석</Link>
-          ) : (
-            <span aria-disabled="true" title="분석 화면 준비 중">
-              야간 상권 분석
-            </span>
-          )}
+          <Link href="/analysis">야간 상권 분석</Link>
         </div>
         {places.failed ? (
           <button className="secondary" onClick={places.retry}>

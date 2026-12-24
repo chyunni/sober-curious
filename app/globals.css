@@ -2,6 +2,32 @@
 @theme inline {
   --font-mono: var(--plex-mono);
 }
+.viz-root {
+  word-break: keep-all;
+
+  h1 {
+    text-wrap: balance;
+  }
+  .items-baseline {
+    flex-wrap: wrap;
+    column-gap: 8px;
+  }
+  table {
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    /* 모바일에서는 범례로 동을 구별하고 축 눈금을 키운다. */
+    svg:has(polyline) text {
+      font-size: 20px;
+    }
+    svg polyline ~ text {
+      display: none;
+    }
+    svg polyline {
+      vector-effect: non-scaling-stroke;
+    }
+  }
+}
 .user-shell {
   color-scheme: dark;
   --mint: #6ee7c5;
