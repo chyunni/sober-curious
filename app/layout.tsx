@@ -7,8 +7,9 @@ const mono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variabl
 export const viewport = { viewportFit: "cover" };
 
 export const metadata = {
-  title: "소버 큐리어스 | 성수 2차 찾기",
-  description: "성수에서 술 없이 즐길 수 있는 저녁 코스를 막차 시간에 맞춰 찾아보세요.",
+  title: "소버 큐리어스 | 성수 야간 코스 추천",
+  description:
+    "성수에서 술 없이 즐길 야간 코스를 추천받고 소버 나이트와 시간대별 할인 상품을 예약하세요.",
   icons: {
     icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%236ee7c5' d='M26 22A14 14 0 0 1 10 4a14 14 0 1 0 16 18'/></svg>",
   },

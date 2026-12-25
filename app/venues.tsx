@@ -1,37 +1,63 @@
 import { useMemo, useState } from "react";
 import { useResource, dateLabel, type Program, type Deal } from "./offers";
+import { DealCard } from "./deal-card";
+import { courseDeals, prioritize, type Schedule } from "./itinerary";
 import Kakao from "./kakao";
 import { alcoholLabel, categories, hours, Icon, price, type Venue } from "./ui";
 
-type Filter = { dry: boolean; category: string; search: string };
+type Filter = { dry: boolean; category: string; search: string; offer: string };
 export function Explore({
   places,
   filter,
   change,
   open,
-  course,
+  schedule,
 }: {
   places: Venue[];
   filter: Filter;
   change: (next: Filter) => void;
   open: (id: number) => void;
-  course: boolean;
+  schedule: Schedule;
 }) {
   const [picked, pick] = useState<Venue>();
+  const programs = useResource<{ items: Program[] }>("programs");
+  const deals = useResource<{ items: Deal[] }>("deals");
+  const course = !!schedule.visit;
+  const discounts = useMemo(
+    () => deals.data && (course ? courseDeals(deals.data.items, schedule) : deals.data.items),
+    [course, schedule, deals.data],
+  );
+  const available =
+    filter.offer === "programs"
+      ? programs.data?.items
+      : filter.offer === "deals"
+        ? discounts
+        : undefined;
   const matches = useMemo(
     () =>
       places.filter(
         (p) =>
           (!filter.dry || p.alcohol_free_ok) &&
+          (!available || available.some((item) => item.place_id === p.id)) &&
           (!filter.category || p.category === filter.category) &&
           [p.name, p.address, p.description]
             .join(" ")
             .toLowerCase()
             .includes(filter.search.trim().toLowerCase()),
       ),
-    [filter, places],
+    [filter, places, available],
   );
   const current = matches.find((p) => p.id === picked?.id);
+  function badges(id: number) {
+    return (
+      <>
+        {programs.data?.items.some((p) => p.place_id === id) && (
+          <span className="badge mint">소버 나이트</span>
+        )}
+        {discounts?.some((d) => d.place_id === id) && <span className="badge amber">할인 상품</span>}
+      </>
+    );
+  }
   function update(changes: Partial<Filter>) {
     pick(undefined);
     change({ ...filter, ...changes });
@@ -45,7 +71,7 @@ export function Explore({
             추천 코스 지도
           </a>
         ) : (
-          "성수에서 갈 수 있는 곳"
+          "장소 탐색"
         )}
         <small>{matches.length}곳</small>
       </header>
@@ -60,10 +86,38 @@ export function Explore({
           onChange={(e) => update({ search: e.target.value })}
         />
       </label>
-      <div className="chips">
+      <div className="chips explore-filters">
         <button aria-pressed={filter.dry} onClick={() => update({ dry: !filter.dry })}>
           안 마셔도 OK
         </button>
+        {Object.entries({ programs: "소버 나이트", deals: "할인 상품" }).map(([key, label]) => (
+          <button
+            key={key}
+            disabled={filter.offer !== key && (key === "programs" ? !programs.data : !deals.data)}
+            aria-pressed={filter.offer === key && !!available}
+            onClick={() => update({ offer: filter.offer === key ? "" : key })}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {programs.failed || deals.failed ? (
+        <div role="alert">
+          일부 상품을 확인할 수 없어요. 확인 전에는 해당 필터가 적용되지 않아요.{" "}
+          <button
+            className="chip"
+            onClick={() => {
+              if (programs.failed) programs.retry();
+              if (deals.failed) deals.retry();
+            }}
+          >
+            다시 시도
+          </button>
+        </div>
+      ) : (
+        (!programs.data || !deals.data) && <small role="status">장소별 상품 확인 중…</small>
+      )}
+      <div className="chips explore-filters">
         {Object.entries(categories).map(([key, label]) => (
           <button
             key={key}
@@ -74,19 +128,25 @@ export function Explore({
           </button>
         ))}
         {course && (
-          <a href="#map" onClick={() => update({ category: "", search: "" })}>
+          <a href="#map" onClick={() => update({ category: "", search: "", offer: "" })}>
             전체 장소
           </a>
         )}
       </div>
       {matches.length ? (
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="self-start md:sticky md:top-5">
-            <Kakao places={matches} select={pick} numbered={course} />
+          <div className="explore-map self-start md:sticky md:top-5">
+            <Kakao
+              places={matches}
+              select={pick}
+              numbered={course && matches.length === places.length}
+            />
             {current && (
               <button className="card mt-2 w-full text-left" onClick={() => open(current.id)}>
                 <strong>{current.name} ›</strong>
                 <small>{current.address}</small>
+                <small>{alcoholLabel(current)}</small>
+                <span className="offer-tags">{badges(current.id)}</span>
                 <small>
                   {hours(current)} · {price(current.price_per_person)}
                 </small>
@@ -103,6 +163,7 @@ export function Explore({
                     <br />
                     {alcoholLabel(p)}
                   </small>
+                  <span className="offer-tags">{badges(p.id)}</span>
                 </div>
                 <span className="badge">{price(p.price_per_person)}</span>
               </button>
@@ -116,13 +177,33 @@ export function Explore({
   );
 }
 
-function Offers({ kind, id, origin }: { kind: "programs" | "deals"; id: number; origin: string }) {
+function Offers({
+  kind,
+  id,
+  origin,
+  schedule,
+}: {
+  schedule: Schedule;
+  kind: "programs" | "deals";
+  id: number;
+  origin: string;
+}) {
   const { data, failed, retry } = useResource<{ items: (Program | Deal)[] }>(kind + "?place_id=" + id);
-  const items = data?.items;
   const deals = kind === "deals";
+  if (deals && schedule.visit && data) {
+    const candidates = data.items.filter((d): d is Deal => "sale_price" in d && d.place_id === id);
+    const best = courseDeals(candidates, schedule)[0];
+    return best ? (
+      <section>
+        <h2>할인 예약</h2>
+        <DealCard item={best} origin={origin} />
+      </section>
+    ) : null;
+  }
+  const items = data && prioritize(data.items, schedule);
   return (
     <section>
-      <h2>{deals ? "한산한 시간 할인" : "여기서 열리는 소버 나이트"}</h2>
+      <h2>{deals ? "할인 예약" : "여기서 열리는 소버 나이트"}</h2>
       {items?.length ? (
         items.map((item) => (
           <a
@@ -138,22 +219,34 @@ function Offers({ kind, id, origin }: { kind: "programs" | "deals"; id: number; 
               </small>
               <small>
                 {"discount_percent" in item
-                  ? item.discount_percent + "% 할인"
-                  : item.reserved_count + "/" + item.capacity + "명 · " + price(item.price_per_person)}
+                  ? item.discount_percent + "% 할인 · 잔여 " + item.remaining + "석"
+                  : item.reserved_count +
+                    "명 신청 · 최소 " +
+                    item.min_participants +
+                    "명 · 잔여 " +
+                    item.remaining +
+                    "석 · " +
+                    price(item.price_per_person)}
                 {!item.can_reserve ? " · 마감" : ""}
               </small>
             </div>
             {"sale_price" in item ? (
-              <div className="text-right whitespace-nowrap">
+              <div className="shrink-0 text-right whitespace-nowrap">
                 <small className="line-through">{price(item.original_price)}</small>
                 {price(item.sale_price)}
               </div>
             ) : (
-              <span className="badge">
-                {item.status === "confirmed" ? "개설 확정" : item.can_reserve ? "모집 중" : "마감"}
+              <span className={"badge " + (item.status === "confirmed" ? "mint" : "amber")}>
+                {item.remaining === 0
+                  ? "정원 마감"
+                  : !item.can_reserve
+                    ? "접수 마감"
+                    : item.status === "confirmed"
+                      ? "개설 확정"
+                      : "모집 중"}
               </span>
             )}
-            <strong>›</strong>
+            <strong className="shrink-0">›</strong>
           </a>
         ))
       ) : (
@@ -166,7 +259,7 @@ function Offers({ kind, id, origin }: { kind: "programs" | "deals"; id: number; 
               </button>
             </>
           ) : items ? (
-            "등록된 " + (deals ? "할인 상품" : "프로그램") + "이 없어요."
+            "등록된 " + (deals ? "할인 상품" : "소버 나이트") + "이 없어요."
           ) : (
             "불러오는 중…"
           )}
@@ -185,7 +278,17 @@ const motifs: Record<string, string> = {
   night_view: "M28 19A14 14 0 0 1 13 3a13 13 0 1 0 15 16ZM23 3v8m-4-4h8",
 };
 
-export function Detail({ place: p, back, origin }: { place: Venue; back: () => void; origin: string }) {
+export function Detail({
+  place: p,
+  back,
+  origin,
+  schedule,
+}: {
+  schedule: Schedule;
+  place: Venue;
+  back: () => void;
+  origin: string;
+}) {
   const official = p.reservation_url?.startsWith("https://")
     ? p.reservation_url
     : p.name === "성수아트홀"
@@ -271,9 +374,11 @@ export function Detail({ place: p, back, origin }: { place: Venue; back: () => v
               {official ? "공식 예매처에서 일정 확인" : "서울시 공공서비스예약 검색"} ↗
             </a>
           )}
-          <Offers origin={origin} id={p.id} kind="deals" />
-          <Offers origin={origin} id={p.id} kind="programs" />
-          <small>가상 상품은 발표용이며 실제 제휴나 결제가 없습니다.</small>
+          <Offers schedule={schedule} origin={origin} id={p.id} kind="deals" />
+          <Offers schedule={schedule} origin={origin} id={p.id} kind="programs" />
+          <small>
+            소버 나이트는 코스와 별도예요. 가상 상품은 발표용이며 실제 제휴·후원·결제가 없습니다.
+          </small>
         </div>
       </div>
     </div>

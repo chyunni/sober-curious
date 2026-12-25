@@ -110,7 +110,7 @@ export default function Register({ program, venues, place, setPlace, done }: Pro
       }
       done(result);
     } catch {
-      setError("등록 결과를 받지 못했어요. 다시 제출하기 전에 등록 현황을 확인해 주세요.");
+      setError("등록 결과를 받지 못했어요. 다시 제출하기 전에 모집·예약 현황을 확인해 주세요.");
     } finally {
       if (token.current) token.current.value = "";
       lock.current = false;
@@ -190,12 +190,15 @@ export default function Register({ program, venues, place, setPlace, done }: Pro
             <>
               <div className="row">
                 <div>
-                  기업 후원 받기<small>후원 기업과 지원 내용을 함께 등록해요.</small>
+                  기업 후원 정보 등록
+                  <small>
+                    시연용 후원 정보만 표시해요. 후원사를 모집하거나 자동으로 연결하지 않아요.
+                  </small>
                 </div>
                 <button
                   type="button"
                   role="switch"
-                  aria-label="기업 후원 받기"
+                  aria-label="기업 후원 정보 등록"
                   aria-checked={sponsor}
                   onClick={() => setSponsor(!sponsor)}
                 />

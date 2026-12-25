@@ -14,6 +14,7 @@ export type Product = {
   ends_at: string;
 };
 export type Program = Product & {
+  merchant_name: string;
   crew_name: string;
   sponsor_name: string | null;
   min_participants: number;
@@ -64,4 +65,4 @@ export function timeLabel({ starts_at: start, ends_at: end }: Schedule) {
 }
 export const dateLabel = (item: Schedule) => dayLabel(item.starts_at) + " · " + timeLabel(item);
 
-export const disclaimer = "발표용 가상 상품 · 실제 제휴, 이용 및 결제는 없습니다.";
+export const disclaimer = "가상 상품 · 실제 제휴 및 결제 없음";

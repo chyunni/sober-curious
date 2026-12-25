@@ -1,7 +1,17 @@
-import type { CourseResponse, Course } from "@/lib/course";
+import type { Course } from "@/lib/course";
+import {
+  elapsed as durationOf,
+  courseDeals,
+  type Schedule,
+  timetable,
+  trainNote,
+  type Plan,
+} from "./itinerary";
+import CourseCost from "./course-cost";
 import stations from "@/data/processed/stations.json";
-import { Icon, categories, minutes, price, alcoholLabel, stay } from "./ui";
-import { type Deal, useResource, dateLabel } from "./offers";
+import { Icon, categories, price, alcoholLabel, stay } from "./ui";
+import { DealCard } from "./deal-card";
+import { type Deal, useResource, disclaimer } from "./offers";
 
 function Diagram({ course }: { course: Course }) {
   const station = stations.find((s) => s.name === course.return_trip?.station);
@@ -57,47 +67,47 @@ function Diagram({ course }: { course: Course }) {
 }
 
 export default function Result({
-  data,
-  index,
+  plan,
+  schedule,
   choose,
-  summary,
-  start,
   map,
 }: {
-  data: CourseResponse;
-  index: number;
-  choose: (i: number) => void;
-  summary: string;
-  start: string;
+  plan: Plan;
+  schedule: Schedule;
+  choose: (index: number) => void;
   map: () => void;
 }) {
+  const { response: data, index, start, summary, date } = plan;
   const course = data.courses[index],
     trip = course.return_trip,
     last = data.last_train;
+  const stayMinutes = course.stops.reduce((sum, s) => sum + durationOf(s.arrive, s.leave), 0);
+  const walk = course.stops.reduce((sum, s) => sum + s.travel_min_from_prev, 0);
+  const waiting = course.total_duration_min - walk - stayMinutes;
   const deals = useResource<{ items: Deal[] }>("deals");
-  const elapsed = (time: string) => (minutes(time) - minutes(start) + 1440) % 1440;
+  const eligible = courseDeals(deals.data?.items ?? [], schedule);
+  const elapsed = (time: string) => durationOf(start, time);
   const end = last?.time ?? course.stops.at(-1)!.leave;
+  const duration = course.total_duration_min;
+  const margin = last && trip ? elapsed(last.time) - elapsed(trip.arrive) : null;
   const percent = (n: number) => (100 * n) / (elapsed(end) || 1) + "%";
   return (
     <div className="stack">
       <header>
         <a href="#home" className="flex items-center gap-2">
           <Icon name="back" />
-          2차 코스
+          추천 코스
         </a>
         {last && (
           <span className="badge">
             <Icon name="train" size={15} />
-            {last.station}역 평일 막차 {last.time}
+            {last.station}역 {timetable(date).label} 막차 {last.time}
           </span>
         )}
       </header>
       <section>
         <h1 className="!text-[22px]">
-          {course.stops.length}곳
-          {trip && last
-            ? " 돌고 막차 " + (elapsed(end) - elapsed(trip.arrive)) + "분 전 도착"
-            : " 추천 코스"}
+          {start} 출발 · {course.stops.length}곳 방문 예정
         </h1>
         <p>{summary}</p>
       </section>
@@ -108,9 +118,41 @@ export default function Result({
           </button>
         ))}
       </div>
+      <section>
+        <dl className="course-summary card">
+          <div>
+            <dt>1인 예상 비용</dt>
+            <dd>{price(course.total_price_per_person)}</dd>
+          </div>
+          <div>
+            <dt>예상 코스 소요시간</dt>
+            <dd>{duration}분</dd>
+          </div>
+          <div>
+            <dt>막차 여유</dt>
+            <dd>{margin === null ? "미설정" : margin + "분"}</dd>
+          </div>
+        </dl>
+        <small>
+          할인 전 기준 · 장소 체류 {stayMinutes}분 + 도보 이동 {walk}분
+          {waiting > 0 && " + 대기 " + waiting + "분"}
+        </small>
+        {trip && (
+          <small>
+            귀가역까지 도보 {trip.walk_min}분은 별도예요. {trainNote}
+          </small>
+        )}
+      </section>
+      <CourseCost plan={plan} />
       <div className="grid gap-4 md:grid-cols-2 md:gap-7">
         <div className="stack">
-          <Diagram course={course} />
+          <figure>
+            <h2>방문 순서</h2>
+            <Diagram course={course} />
+            <figcaption>
+              <small>장소 위치를 순서대로 이은 약도예요. 실제 도보 경로와 다를 수 있어요.</small>
+            </figcaption>
+          </figure>
           <div className="relative bg-[#1a1e28] pt-3">
             {course.stops.map((s) => (
               <span
@@ -128,44 +170,35 @@ export default function Result({
             </div>
           </div>
           <section className="card">
-            <div className="row">
-              1인 예상 비용 · 할인 전<strong>{price(course.total_price_per_person)}</strong>
-            </div>
+            <b>추천 이유</b>
             <p>{course.reason}</p>
           </section>
         </div>
         <div>
-          {course.stops.map((s) => (
-            <section key={s.order} className="border-b border-white/10">
-              <a href={"#place/" + s.place_id + "/result"} className="row !items-start">
-                <span className="num">{s.order}</span>
-                <div className="flex-1">
-                  {s.name}
-                  <small>
-                    {categories[s.category]} · 도보 {s.travel_min_from_prev}분
-                  </small>
-                  <small>코스 체류 {stay(s.arrive, s.leave)}</small>
-                  <small>{alcoholLabel(s)}</small>
-                </div>
-                <span className="font-mono text-sm">{price(s.price_per_person)}</span>
-              </a>
-              {deals.data?.items
-                .filter((d) => d.place_id === s.place_id && d.can_reserve)
-                .map((d) => (
-                  <a
-                    key={d.id}
-                    className="card mb-3 ml-8 block text-sm !p-3"
-                    href={"#deals/" + d.id + "/result"}
-                  >
-                    <strong>
-                      별도 할인 예약 · {d.discount_percent}% · 1인 {price(d.sale_price)} ›
-                    </strong>
-                    <small>상품 이용 {dateLabel(d)}</small>
-                    <small>예약해도 추천 코스의 시간과 비용은 바뀌지 않아요.</small>
-                  </a>
-                ))}
-            </section>
-          ))}
+          {course.stops.map((s) => {
+            const best = eligible.find((d) => d.place_id === s.place_id);
+            return (
+              <section key={s.order} className="stop">
+                <small className="walk">
+                  ↓ {s.order === 1 ? "출발지" : "이전 장소"}에서 도보 약 {s.travel_min_from_prev}분
+                </small>
+                <a href={"#place/" + s.place_id + "/result"} className="row !items-start">
+                  <span className="num">{s.order}</span>
+                  <div className="flex-1">
+                    {s.name}
+                    <small>
+                      {categories[s.category]} · {alcoholLabel(s)}
+                    </small>
+                    <small>코스 체류 {stay(s.arrive, s.leave)}</small>
+                    <small className="!text-[#6ee7c5]">장소 상세 ›</small>
+                  </div>
+                  <span className="font-mono text-sm">{price(s.price_per_person)}</span>
+                </a>
+                {best && <DealCard item={best} origin="result" />}
+              </section>
+            );
+          })}
+          {eligible.length > 0 && <small>{disclaimer}</small>}
           {deals.failed ? (
             <small role="alert">
               할인 정보를 불러오지 못했어요.{" "}
@@ -184,7 +217,7 @@ export default function Result({
                   {last.line} 막차 {last.time} · 도착 목표 {data.end_by}
                 </small>
               </div>
-              <strong>{trip.arrive} 도착</strong>
+              <strong>{trip.arrive} 도착 예상</strong>
             </div>
           )}
           <div className="mt-3 flex gap-3">
